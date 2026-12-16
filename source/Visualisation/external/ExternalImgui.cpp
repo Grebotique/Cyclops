@@ -186,7 +186,7 @@ bool ExternalImgui::DisplayFrame(CDFRExternal *Parent)
 					DrawList->PathLineTo(vizpos);
 				}
 				//finish aruco contour
-				DrawList->PathStroke(color, ImDrawFlags_Closed, 2);
+				DrawList->PathStroke(color, ImDrawFlags_Closed, 2.f);
 				//text with aruco number
 				string text = to_string(FeatData.ArucoIndices[arucoidx]);
 				DrawList->AddText(nullptr, 16, textpos, color, text.c_str());

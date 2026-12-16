@@ -22,7 +22,7 @@ cd ..
 #cd ../..
 #sudo -v
 
-OPENCV_VERSION=4.11.0
+OPENCV_VERSION=4.13.0
 
 #git clone https://github.com/opencv/opencv_contrib.git || echo "Failed to clone opencv_contrib : already exists"
 #cd opencv_contrib/
@@ -36,6 +36,6 @@ cd opencv/
 git reset --hard
 git fetch
 git checkout $OPENCV_VERSION
-cd ..
+
 cd $STARTDIR
 time ./InstallOpenCV.sh

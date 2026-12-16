@@ -1,0 +1,104 @@
+syntax = "proto3";
+
+//How's it going ?
+message OpenCVStatus {
+	repeated string cameras = 1;
+	repeated string topics = 2;
+	repeated string subscribed_topics = 3;
+	repeated string objects = 4;
+	float frames_per_second = 5;
+}
+
+//3d position
+message Vector3D {
+	float X = 1;
+	float Y = 2;
+	float Z = 3;
+}
+
+//2D position
+message Vector2D {
+	float X = 1;
+	float Y = 2;
+}
+
+//Rotation
+message Quaternion {
+	float X = 1;
+	float Y = 2;
+	float Z = 3;
+	float W = 4;
+}
+
+//3D Position + rotation
+message Transform3D {
+	Vector3D position = 1;
+	Quaternion rotation = 2;
+}
+
+message ArucoTag {
+	int32 id = 1;
+	float side_length = 2;
+	Transform3D transform = 3;
+}
+
+
+message ArucoObjectDetection {
+	string name = 1;
+	Transform3D position = 2;
+}
+
+//sent once per frame
+message ArucoDetections {
+	repeated ArucoObjectDetection detections = 1;
+}
+
+//register an object to be tracked
+message ArucoObjectToTrack {
+	string name = 1; //Name, for later reference
+	repeated ArucoTag Tags = 2; //Tags that make it up
+	bool multiple = 3; //Is there only one or can there be multiple ?
+}
+
+//unregister an object (why would you want to do that ?)
+message ArucoUntrackObject {
+	string name = 1;
+}
+
+//Image, sent over the wire (heavy!)
+message Image {
+	string encoding = 1;
+	int32 width = 2;
+	int32 height = 3;
+	bytes data = 4;
+}
+
+//Get an image from the camera, to check stuff maybe
+message CameraImageRequest {
+	string camera_name = 1;
+}
+
+//Sent an image from the simulation to OpenCV for processing
+message ImageFromSimulation {
+	string source_name = 1;
+	Image image = 2;
+}
+
+//Data from Opencv to Godot
+message ocv_gd {
+	oneof data {
+		OpenCVStatus opencv_status = 1;
+		ArucoDetections aruco_detections = 10;
+
+	}
+}
+
+//Data from Godot to OpenCV
+message gd_ocv {
+	oneof data {
+		ArucoObjectToTrack object_to_track = 40;
+		ArucoUntrackObject object_to_untrack = 41;
+		ImageFromSimulation image_from_simulation = 50;
+		CameraImageRequest camera_image_request = 51;
+	}
+}
