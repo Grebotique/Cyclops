@@ -1,0 +1,53 @@
+FetchContent_Declare(
+    aruco2
+    GIT_REPOSITORY https://github.com/rmsalinas/aruco2.git
+    GIT_TAG        main
+    GIT_SHALLOW    TRUE
+)
+
+FetchContent_MakeAvailable(aruco2)
+
+set(ARUCO2_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/aruco2_generated")
+
+file(MAKE_DIRECTORY "${ARUCO2_GENERATED_DIR}")
+
+add_custom_command(
+    OUTPUT
+        "${ARUCO2_GENERATED_DIR}/opencl_kernels_aruco2.hpp"
+        "${ARUCO2_GENERATED_DIR}/opencl_kernels_aruco2.cpp"
+
+    COMMAND ${CMAKE_COMMAND}
+        "-DCL_PATH=${aruco2_SOURCE_DIR}/opencl/aruco2detect.cl"
+        "-DHPP_PATH=${ARUCO2_GENERATED_DIR}/opencl_kernels_aruco2.hpp"
+        "-DCPP_PATH=${ARUCO2_GENERATED_DIR}/opencl_kernels_aruco2.cpp"
+        -P "${aruco2_SOURCE_DIR}/utils/cl2cpp.cmake"
+
+    DEPENDS
+        "${aruco2_SOURCE_DIR}/opencl/aruco2detect.cl"
+        "${aruco2_SOURCE_DIR}/utils/cl2cpp.cmake"
+
+    COMMENT "Generating ArUco2 OpenCL kernels"
+    VERBATIM
+)
+
+file(GLOB_RECURSE aruco2src "${aruco2_SOURCE_DIR}/src/*.cpp")
+
+add_library(aruco2 STATIC
+    "${aruco2_SOURCE_DIR}/src/aruco2.cpp"
+    "${aruco2_SOURCE_DIR}/src/aruco_dictionary.cpp"
+
+    "${ARUCO2_GENERATED_DIR}/opencl_kernels_aruco2.cpp"
+)
+
+target_compile_features(aruco2 PUBLIC cxx_std_17)
+
+target_include_directories(aruco2
+    PUBLIC
+        "${aruco2_SOURCE_DIR}/opencv2/objdetect"
+        ${OpenCV_INCLUDE_DIRS}
+
+    PRIVATE
+        "${aruco2_SOURCE_DIR}/src"
+        "${aruco2_SOURCE_DIR}"
+        "${ARUCO2_GENERATED_DIR}"
+)

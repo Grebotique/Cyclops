@@ -27,22 +27,22 @@ namespace CDFRCommon
 	struct Settings
 	{
 	public:
-		bool direct = true;
+		bool direct;
 		bool v3d = false;
 		bool record = false;
 		int RecordInterval = 10;
 
 		bool ArucoDetection = true;
-		bool SegmentedDetection = true;
+		bool SegmentedDetection;
 		bool POIDetection = false;
 		bool YoloDetection = false;
 		bool Denoising = false;
-		bool DistortedDetection = true;
-		bool SolveCameraLocation = true;
+		bool DistortedDetection;
+		bool SolveCameraLocation;
 
 		Settings(bool External)
 			:direct(External),
-			SegmentedDetection(External),
+			SegmentedDetection(false),
 			DistortedDetection(External),
 			SolveCameraLocation(External)
 		{

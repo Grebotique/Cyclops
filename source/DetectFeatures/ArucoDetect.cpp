@@ -12,12 +12,14 @@
 #include <Misc/math3d.hpp>
 
 #include <Misc/GlobalConf.hpp>
+#include <aruco2.hpp>
 
 using namespace cv;
 using namespace std;
 
 const auto dict = aruco::getPredefinedDictionary(aruco::DICT_4X4_100);
 unique_ptr<aruco::ArucoDetector> GlobalDetector, POIDetector;
+aruco2::DetectionParameters GlobalDetector2;
 
 void MakeDetectors()
 {
@@ -261,7 +263,18 @@ int DetectAruco(CameraImageData InData, CameraFeatureData *OutData)
 
 	try
 	{
+		#if 1
+		auto markers = cv::aruco2::detectFiducialMarkers(ResizedFrame, cv::aruco2::DICT_4X4_100);
+		corners.resize(markers.size());
+		IDs.resize(markers.size());
+		for (size_t i = 0; i < markers.size(); i++)
+		{
+			corners[i].insert(corners[i].end(), std::make_move_iterator(markers[i].corners.begin()), std::make_move_iterator(markers[i].corners.end()));
+			IDs[i] = markers[i].id;
+		}
+		#else
 		GlobalDetector->detectMarkers(ResizedFrame, corners, IDs);
+		#endif
 	}
 	catch(const std::exception& e)
 	{
