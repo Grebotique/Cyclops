@@ -127,7 +127,7 @@ CDFRTeam CDFRExternal::GetTeam()
 	return Team;
 }
 
-using ExternalProfType = ManualProfiler<false>;
+using ExternalProfType = ManualProfiler<true>;
 
 void CDFRExternal::ThreadEntryPoint()
 {
@@ -147,11 +147,6 @@ void CDFRExternal::ThreadEntryPoint()
 	}
 
 	YoloDetector = make_unique<YoloDetect>("cdfr", 4);
-
-	PostProcesses.emplace_back(make_unique<PostProcessYoloDeflicker>(this));
-	PostProcesses.emplace_back(make_unique<PostProcessStockPlants>(this));
-	PostProcesses.emplace_back(make_unique<PostProcessJardinieres>(this));
-	PostProcesses.emplace_back(make_unique<PostProcessSolarPanel>(this));
 
 	//display/debug section
 	FrameCounter fps;
@@ -356,6 +351,7 @@ void CDFRExternal::ThreadEntryPoint()
 					//imwrite("noised.jpg", ImData.Image);
 					break;
 				}
+				thisprof.EnterSection("Image to Feature Data");
 				CDFRCommon::ImageToFeatureData(CDFRCommon::ExternalSettings, cam, ImData, FeatData, *TrackerToUse, GrabTick, YoloDetector.get());
 
 				if (RecordThisTick)
@@ -376,6 +372,7 @@ void CDFRExternal::ThreadEntryPoint()
 
 		prof.EnterSection("3D Solve");
 		TrackerToUse->SolveLocationsPerObject(FeatureDataLocal, GrabTick);
+		prof.EnterSection("Gather data");
 		vector<ObjectData> &ObjDataLocal = ObjData[BufferIndex]; 
 		ObjDataLocal = TrackerToUse->GetObjectDataVector(GrabTick);
 		for (size_t camidx = 0; camidx < Cameras.size(); camidx++)
@@ -388,9 +385,10 @@ void CDFRExternal::ThreadEntryPoint()
 			ObjDataLocal.insert(ObjDataLocal.end(), YoloObjects.begin(), YoloObjects.end());
 		}
 
-		for (auto &i : PostProcesses)
+		for (size_t i = 0; i < PostProcesses.size(); i++)
 		{
-			i->Process(ImageDataLocal, FeatureDataLocal, ObjDataLocal);
+			prof.EnterSection(std::string("Post process ") + to_string(i));
+			PostProcesses[i]->Process(ImageDataLocal, FeatureDataLocal, ObjDataLocal);
 		}
 		
 		

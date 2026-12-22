@@ -175,9 +175,7 @@ float TrackedObject::GetSeenMarkers(const CameraFeatureData& CameraData, vector<
 				MarkersSeen.push_back(seen);
 				surface += contourArea(CameraData.ArucoCorners[j], false);
 			}
-			
 		}
-		
 	}
 	for (size_t i = 0; i < childs.size(); i++)
 	{

@@ -25,7 +25,7 @@ struct CameraFeatureData
 	std::vector<ArucoCornerArray> ArucoCorners, 		//Filled by ArucoDetect
 		ArucoCornersReprojected; 						//Cleared by ArucoDetect, Filled by ObjectTracker
 	std::vector<int> ArucoIndices; 						//Filled by ArucoDetect
-	std::vector<cv::Rect> ArucoSegments;				//Filled by ArucoDetect
+	std::vector<cv::Rect> ArucoSegments;				//Filled by ArucoDetect, regions of the images when using segmented detection
 
 	std::vector<YoloDetection> YoloDetections; 	//Filled by YoloDetect
 

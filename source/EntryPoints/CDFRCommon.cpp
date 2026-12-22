@@ -20,7 +20,7 @@ void CDFRCommon::MakeTrackedObjects(bool Internal, map<CDFRTeam, ObjectTracker&>
 	set<shared_ptr<TrackedObject>> GlobalObjects;
 	GlobalObjects.emplace(make_shared<StaticObject>(Internal, "Board"));
 	GlobalObjects.emplace(make_shared<SolarPanel>());
-	for (int i = 1; i < 11; i++)
+	for (int i = 1; i < 11; i+=5)
 	{
 		optional<double> height = 0.450;
 		CDFRTeam team = CDFRTeam::Unknown;
@@ -34,7 +34,7 @@ void CDFRCommon::MakeTrackedObjects(bool Internal, map<CDFRTeam, ObjectTracker&>
 			team = CDFRTeam::Yellow;
 		}
 
-		GlobalObjects.emplace(make_shared<TopTracker>(i, 0.07, TeamNames.at(team).JavaName + String(" ") + to_string(i), height, true));
+		GlobalObjects.emplace(make_shared<TopTracker>(i, 0.07, TeamNames.at(team).JavaName + String(" ") + to_string(i), height, true, 5));
 	}
 	for (auto &Tracker : Trackers)
 	{
@@ -60,6 +60,7 @@ void CDFRCommon::MakeTrackedObjects(bool Internal, map<CDFRTeam, ObjectTracker&>
 	YellowTracker.RegisterTrackedObject(yellow1);
 	YellowTracker.RegisterTrackedObject(yellow2);
 #endif
+#ifdef USE_PAMI_ARUCO
 	vector<string> PAMINames = {"Triangle", "Square", "Circle"};
 	for (size_t i = 0; i < 2; i++)
 	{
@@ -70,7 +71,7 @@ void CDFRCommon::MakeTrackedObjects(bool Internal, map<CDFRTeam, ObjectTracker&>
 			tracker.RegisterTrackedObject(pamitracker);
 		}
 	}
-	
+#endif
 
 }
 

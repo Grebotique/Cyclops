@@ -9,15 +9,18 @@
 using namespace cv;
 using namespace std;
 
-TopTracker::TopTracker(int MarkerIdx, double MarkerSize, String InName, optional<double> InExpectedHeight, bool InRobot)
+TopTracker::TopTracker(int MarkerIdx, double MarkerSize, String InName, optional<double> InExpectedHeight, bool InRobot, int MarkerTolerance)
 	:ExpectedHeight(InExpectedHeight), Robot(InRobot)
 {
 	Unique = false;
 	Name = InName;
 	markers.clear();
 	Affine3d markertransform = Affine3d::Identity();
-	ArucoMarker marker(MarkerSize, MarkerIdx, markertransform);
-	markers.push_back(marker);
+	for (size_t i = 0; i < MarkerTolerance; i++)
+	{
+		ArucoMarker marker(MarkerSize, MarkerIdx + i, markertransform);
+		markers.push_back(marker);
+	}
 }
 
 TopTracker::~TopTracker()
@@ -64,7 +67,9 @@ Affine3d TopTracker::GetObjectTransform(const CameraFeatureData& CameraData, flo
 		return Affine3d::Identity();
 	}
 	
+	#if TOP_TRACKER_REFINE
 	solvePnPRefineLM(flatobj, flatimg, CameraData.CameraMatrix, CameraData.DistanceCoefficients, rvec, tvec);
+	#endif
 
 	Matx33d rotationMatrix; //Matrice de rotation Camera -> Tag
 	Rodrigues(rvec, rotationMatrix);

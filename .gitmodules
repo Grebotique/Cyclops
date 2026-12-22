@@ -9,4 +9,4 @@
 	url = git@github.com:aklomp/base64.git
 [submodule "thirdparty/CyclopsTransport"]
 	path = thirdparty/CyclopsTransport
-	url = git@github.com:Moddingear/CyclopsTransport.git
+	url = git@github.com:Grebotique/CyclopsTransport.git

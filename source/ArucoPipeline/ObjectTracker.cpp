@@ -100,9 +100,13 @@ void ObjectTracker::SolveLocationsPerObject(vector<CameraFeatureData>& CameraDat
 	vector<map<int, ArucoCornerArray>> ReprojectedCorners;
 	ReprojectedCorners.resize(NumCameras);
 	
-	/*parallel_for_(Range(0, objects.size()), [&](const Range& range)
-	{*/
+	#define PARALLEL_SOLVE_3D 0
+	#if PARALLEL_SOLVE_3D
+	parallel_for_(Range(0, objects.size()), [&](const Range& range)
+	{
+	#else
 		Range range(0, objects.size());
+	#endif
 		for(int ObjIdx = range.start; ObjIdx < range.end; ObjIdx++)
 		{
 			auto object = objects[ObjIdx];
@@ -162,7 +166,9 @@ void ObjectTracker::SolveLocationsPerObject(vector<CameraFeatureData>& CameraDat
 			object->SetLocation(combinedloc, Tick);
 			//cout << "Object " << object->Name << " is at location " << objects[ObjIdx]->GetLocation().translation() << " / score: " << best.score+secondbest.score << ", seen by " << locations.size() << " cameras" << endl;
 		}
-	//});
+	#if PARALLEL_SOLVE_3D
+	});
+	#endif
 
 	for (int CamIdx = 0; CamIdx < NumCameras; CamIdx++)
 	{

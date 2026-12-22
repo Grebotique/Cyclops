@@ -115,7 +115,18 @@ int DetectArucoSegmented(CameraImageData InData, CameraFeatureData *OutData, con
 			auto &thispoirect = Segments[poiidx];
 			auto &cornerslocal = corners[poiidx];
 			auto &idslocal = ids[poiidx];
+			#if 1
+			auto markers = cv::aruco2::detectFiducialMarkers(InData.Image(thispoirect), cv::aruco2::DICT_4X4_100);
+			cornerslocal.resize(markers.size());
+			idslocal.resize(markers.size());
+			for (size_t i = 0; i < markers.size(); i++)
+			{
+				cornerslocal[i].insert(cornerslocal[i].end(), std::make_move_iterator(markers[i].corners.begin()), std::make_move_iterator(markers[i].corners.end()));
+				idslocal[i] = markers[i].id;
+			}
+			#else
 			Detector->detectMarkers(InData.Image(thispoirect), cornerslocal, idslocal);
+			#endif
 			for (auto &rect : cornerslocal)
 			{
 				for (auto &point : rect)
