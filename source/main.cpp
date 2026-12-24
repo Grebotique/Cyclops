@@ -26,6 +26,7 @@
 
 #include <Communication/AdvertiseMV.hpp>
 #include <Communication/TCPJsonHost.hpp>
+#include <Communication/ProtobufEnetHost.hpp>
 #include <Transport/GenericTransport.hpp>
 
 #include <DetectFeatures/YoloDetect.hpp>
@@ -191,15 +192,27 @@ int main(int argc, char** argv )
 	
 	{
 		//AdvertiseMV advertiser;
-		TCPJsonHost JsonHost(50667);
 		
 		CDFRExternal ExternalCameraHost;
 		CDFRInternal InternalCameraHost;
 
+		#define USE_JSON_HOST 0
+		#if USE_JSON_HOST
+		TCPJsonHost JsonHost(50667);
 		JsonHost.ExternalRunner = &ExternalCameraHost;
 		JsonHost.InternalRunner = &InternalCameraHost;
+		#endif
 
-		while (!ExternalCameraHost.IsKilled() && !JsonHost.IsKilled() && !killrequest)
+		ProtobufEnetHost EnetHost(58007);
+		EnetHost.ExternalRunner = &ExternalCameraHost;
+		EnetHost.InternalRunner = &InternalCameraHost;
+
+		while (!ExternalCameraHost.IsKilled() 
+		#if USE_JSON_HOST
+		&& !JsonHost.IsKilled() 
+		#endif
+		&& !EnetHost.IsKilled()
+		&& !killrequest)
 		{
 			this_thread::sleep_for(chrono::milliseconds(10));
 		}

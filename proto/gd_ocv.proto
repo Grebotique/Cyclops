@@ -46,6 +46,8 @@ message ArucoTag {
 message ArucoObjectDetection {
 	string name = 1;
 	Transform3D position = 2;
+	uint64 age_us = 3;
+	string metadata = 4;
 }
 
 //sent once per frame

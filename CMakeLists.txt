@@ -27,7 +27,7 @@ add_subdirectory("thirdparty/CyclopsTransport")
 find_package(Protobuf REQUIRED)
 
 add_subdirectory("proto")
-message(STATUS "Protobuf include directories : ${PROTOLIB_INCLUDE_DIRS}")
+message(STATUS "Protobuf include directories : ${PROTO_HDRS_DIR}")
 
 include("cmake/aruco2.txt")
 
@@ -71,7 +71,7 @@ target_link_libraries(${PROJECT_NAME}
 	PRIVATE nlohmann_json::nlohmann_json
 	PRIVATE CyclopsTransport
 	PRIVATE base64
-	PRIVATE protobuf::libprotobuf-lite
+	PRIVATE protobuf::libprotobuf
 	PRIVATE protoLib
 	PRIVATE aruco2
 )

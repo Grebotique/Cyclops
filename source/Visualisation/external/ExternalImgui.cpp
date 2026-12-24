@@ -109,7 +109,7 @@ bool ExternalImgui::DisplayFrame(CDFRExternal *Parent)
 
 		ImGui::Checkbox("Show Aruco", &ShowAruco);
 		ImGui::Checkbox("Show Yolo", &ShowYolo);
-
+		ImGui::Checkbox("Use Aruco2", const_cast<bool*>(&GetCaptureConfig().UseAruco2Detection));
 		ImGui::Checkbox("Focus peeking", &FocusPeeking);
 		
 	}

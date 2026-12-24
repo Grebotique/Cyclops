@@ -1,4 +1,4 @@
-#include "Misc/GlobalConf.hpp"
+#include <Misc/GlobalConf.hpp>
 
 #include <ArucoPipeline/ArucoTypes.hpp>
 #include <Misc/path.hpp>
@@ -25,7 +25,7 @@ bool RecordVideo = false;
 KeepAliveSettings KeepAliveConfig = {30, 3*60}; //Delay between messages, Delay before kick when no response
 
 //Default values
-CaptureConfig CaptureCfg = {(int)CameraStartType::ANY, Size(3840,3032), 1.f, 30, 1, ""};
+CaptureConfig CaptureCfg = {(int)CameraStartType::ANY, Size(1280,800), 1.f, true, 120, 2, ""};
 vector<InternalCameraConfig> CamerasInternal;
 CalibrationConfig CamCalConf = {40, Size(6,4), 0.5, 1.5, Size2d(4.96, 3.72)};
 
@@ -79,6 +79,7 @@ void InitConfig()
 		nlohmann::json& Resolution = CopyOrDefaultJson(Capture, "Resolution");
 		CopyOrDefaultRef(Resolution, 	"Width", 			CaptureCfg.FrameSize.width);
 		CopyOrDefaultRef(Resolution, 	"Height", 			CaptureCfg.FrameSize.height);
+		CopyOrDefaultRef(Capture, 		"Aruco2", 			CaptureCfg.UseAruco2Detection);
 		CopyOrDefaultRef(Capture, 		"Framerate", 		CaptureCfg.CaptureFramerate);
 		CopyOrDefaultRef(Capture, 		"FramerateDivider", CaptureCfg.FramerateDivider);
 		CopyOrDefaultRef(Capture, 		"Method", 			CaptureCfg.StartType);
@@ -191,7 +192,7 @@ CameraStartType GetCaptureMethod()
 	return (CameraStartType)CaptureCfg.StartType;
 }
 
-CaptureConfig GetCaptureConfig()
+const CaptureConfig& GetCaptureConfig()
 {
 	InitConfig();
 	return CaptureCfg;
@@ -203,7 +204,7 @@ float GetReductionFactor()
 	return CaptureCfg.ReductionFactor;
 }
 
-KeepAliveSettings GetKeepAliveSettings()
+const KeepAliveSettings& GetKeepAliveSettings()
 {
 	InitConfig();
 	return KeepAliveConfig;

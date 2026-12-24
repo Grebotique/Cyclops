@@ -15,6 +15,7 @@ struct CaptureConfig
 	int StartType; //See CameraStartType in Misc/ImageTypes.hpp . Chooses method to use to start the camera
 	cv::Size FrameSize; //resolution
 	float ReductionFactor; //factor to downscale image before aruco detection
+	bool UseAruco2Detection;
 	int CaptureFramerate;
 	int FramerateDivider;
 	std::string filter; //filter to block or allow certain cameras. If camera name contains the filter string, it's allowed. If the filter string starts with a !, the filter is inverted
@@ -34,7 +35,7 @@ cv::Size GetFrameSize();
 
 int GetCaptureFramerate();
 
-CaptureConfig GetCaptureConfig();
+const CaptureConfig& GetCaptureConfig();
 
 CameraStartType GetCaptureMethod();
 
@@ -47,7 +48,7 @@ struct KeepAliveSettings
 	double kick_delay;
 };
 
-KeepAliveSettings GetKeepAliveSettings();
+const KeepAliveSettings& GetKeepAliveSettings();
 
 //list of resolutions in the end
 cv::Size GetArucoReduction();

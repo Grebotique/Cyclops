@@ -17,9 +17,9 @@
 using namespace cv;
 using namespace std;
 
+aruco2::DetectionParameters Aruco2DetParams;
 const auto dict = aruco::getPredefinedDictionary(aruco::DICT_4X4_100);
 unique_ptr<aruco::ArucoDetector> GlobalDetector, POIDetector;
-aruco2::DetectionParameters GlobalDetector2;
 
 void MakeDetectors()
 {
@@ -47,6 +47,13 @@ void MakeDetectors()
 		//params.minMarkerDistanceRate *= mulfac;
 		auto refparams = aruco::RefineParameters();
 		POIDetector = make_unique<aruco::ArucoDetector>(dict, params, refparams);
+	}
+	static bool Aruco2DetInit = false;
+	if(!Aruco2DetInit)
+	{
+		Aruco2DetInit = true;
+		Aruco2DetParams.maxErroneousBitsInBorderRate = 0.05;
+		Aruco2DetParams.errorCorrectionRate = 0.25;
 	}
 }
 
@@ -115,18 +122,21 @@ int DetectArucoSegmented(CameraImageData InData, CameraFeatureData *OutData, con
 			auto &thispoirect = Segments[poiidx];
 			auto &cornerslocal = corners[poiidx];
 			auto &idslocal = ids[poiidx];
-			#if 1
-			auto markers = cv::aruco2::detectFiducialMarkers(InData.Image(thispoirect), cv::aruco2::DICT_4X4_100);
-			cornerslocal.resize(markers.size());
-			idslocal.resize(markers.size());
-			for (size_t i = 0; i < markers.size(); i++)
+			if (GetCaptureConfig().UseAruco2Detection)
 			{
-				cornerslocal[i].insert(cornerslocal[i].end(), std::make_move_iterator(markers[i].corners.begin()), std::make_move_iterator(markers[i].corners.end()));
-				idslocal[i] = markers[i].id;
+				auto markers = cv::aruco2::detectFiducialMarkers(InData.Image(thispoirect), cv::aruco2::DICT_4X4_100);
+				cornerslocal.resize(markers.size());
+				idslocal.resize(markers.size());
+				for (size_t i = 0; i < markers.size(); i++)
+				{
+					cornerslocal[i].insert(cornerslocal[i].end(), std::make_move_iterator(markers[i].corners.begin()), std::make_move_iterator(markers[i].corners.end()));
+					idslocal[i] = markers[i].id;
+				}
 			}
-			#else
-			Detector->detectMarkers(InData.Image(thispoirect), cornerslocal, idslocal);
-			#endif
+			else
+			{
+				Detector->detectMarkers(InData.Image(thispoirect), cornerslocal, idslocal);
+			}
 			for (auto &rect : cornerslocal)
 			{
 				for (auto &point : rect)
@@ -274,18 +284,21 @@ int DetectAruco(CameraImageData InData, CameraFeatureData *OutData)
 
 	try
 	{
-		#if 1
-		auto markers = cv::aruco2::detectFiducialMarkers(ResizedFrame, cv::aruco2::DICT_4X4_100);
-		corners.resize(markers.size());
-		IDs.resize(markers.size());
-		for (size_t i = 0; i < markers.size(); i++)
+		if (GetCaptureConfig().UseAruco2Detection)
 		{
-			corners[i].insert(corners[i].end(), std::make_move_iterator(markers[i].corners.begin()), std::make_move_iterator(markers[i].corners.end()));
-			IDs[i] = markers[i].id;
+			auto markers = cv::aruco2::detectFiducialMarkers(ResizedFrame, cv::aruco2::DICT_4X4_100);
+			corners.resize(markers.size());
+			IDs.resize(markers.size());
+			for (size_t i = 0; i < markers.size(); i++)
+			{
+				corners[i].insert(corners[i].end(), std::make_move_iterator(markers[i].corners.begin()), std::make_move_iterator(markers[i].corners.end()));
+				IDs[i] = markers[i].id;
+			}
 		}
-		#else
-		GlobalDetector->detectMarkers(ResizedFrame, corners, IDs);
-		#endif
+		else
+		{
+			GlobalDetector->detectMarkers(ResizedFrame, corners, IDs);
+		}
 	}
 	catch(const std::exception& e)
 	{

@@ -76,8 +76,16 @@ GLFWwindow* GLWindow::GLCreateWindow(int width, int height, std::string name)
 		return nullptr;
 	}
 	glfwMakeContextCurrent(Window); // Initialize GLEW
-	if (glewInit() != GLEW_OK) {
-		cerr << "Failed to initialize GLEW" << endl;
+	auto glewerr = glewInit();
+	switch (glewerr)
+	{
+	case GLEW_OK:
+		break;
+	case GLEW_ERROR_NO_GLX_DISPLAY:
+		cerr << "Failed to initialize GLEW, missing GLX display. Assuming this is because of wayland, so it's fine." << endl;
+		break;
+	default:
+		cerr << "Failed to initialize GLEW: " << glewGetErrorString(glewerr) << endl;
 		return nullptr;
 	}
 

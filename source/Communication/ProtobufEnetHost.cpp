@@ -1,0 +1,89 @@
+#include <Communication/ProtobufEnetHost.hpp>
+#include <EntryPoints/CDFRExternal.hpp>
+#include <EntryPoints/CDFRInternal.hpp>
+#include <opencv2/core/quaternion.hpp>
+#include <Transport/ConnectionToken.hpp>
+#include <gd_ocv.pb.h>
+
+ProtobufEnetHost::ProtobufEnetHost(int inPort)
+	:port(inPort), transport(inPort)
+{
+	GOOGLE_PROTOBUF_VERIFY_VERSION;
+}
+
+ProtobufEnetHost::~ProtobufEnetHost()
+{
+	google::protobuf::ShutdownProtobufLibrary();
+}
+
+Vector3D *VectorToEnet(cv::Vec3d pos, google::protobuf::Arena *arena = nullptr)
+{
+	Vector3D *obj = google::protobuf::Arena::Create<Vector3D>(arena);
+	obj->set_x(pos[0]);
+	obj->set_y(pos[1]);
+	obj->set_z(pos[2]);
+	return obj;
+}
+
+Quaternion *RotationToEnet(cv::Matx33d rot, google::protobuf::Arena *arena = nullptr)
+{
+	Quaternion *obj = google::protobuf::Arena::Create<Quaternion>(arena);
+	auto quat = cv::Quatd::createFromRotMat(rot);
+	obj->set_x(quat.x);
+	obj->set_y(quat.y);
+	obj->set_z(quat.z);
+	obj->set_w(quat.w);
+	return obj;
+}
+
+Transform3D *AffineToEnet(cv::Affine3d pos, google::protobuf::Arena *arena = nullptr)
+{
+	Transform3D *obj = google::protobuf::Arena::Create<Transform3D>(arena);
+	auto position = VectorToEnet(pos.translation(), arena);
+	obj->set_allocated_position(position);
+	auto quat = RotationToEnet(pos.rotation(), arena);
+	obj->set_allocated_rotation(quat);
+	return obj;
+	
+}
+
+void ProtobufEnetHost::ThreadEntryPoint()
+{
+	int lastExternalBufferIndex = -1;
+	while (!killed)
+	{
+		auto clients = transport.GetClients();
+		if (ExternalRunner && clients.size() > 0)
+		{
+			int bufferidx = ExternalRunner->GetReadBufferIndex();
+			if (bufferidx != lastExternalBufferIndex)
+			{
+				lastExternalBufferIndex = bufferidx;
+				
+				auto now = ObjectData::Clock::now();
+				auto features = ExternalRunner->GetFeatureData();
+				auto objects = ExternalRunner->GetObjectData();
+				google::protobuf::Arena arena;
+				ocv_gd *data_to_send = google::protobuf::Arena::Create<ocv_gd>(&arena);
+				auto detections = google::protobuf::Arena::Create<ArucoDetections>(&arena);
+				data_to_send->unsafe_arena_set_allocated_aruco_detections(detections);
+				for (size_t i = 0; i < objects.size(); i++)
+				{
+					auto &object = objects[i];
+					auto aod = detections->add_detections();
+					aod->set_name(object.name);
+					aod->unsafe_arena_set_allocated_position(AffineToEnet(object.location, &arena));
+					aod->set_metadata(object.metadata);
+					std::chrono::microseconds age = std::chrono::duration_cast<std::chrono::microseconds>(now - object.LastSeen);
+					aod->set_age_us(age.count());
+				}
+				auto bindata = data_to_send->SerializeAsString();
+				for (auto &&i : clients)
+				{
+					//use token send as we don't need the multiple channels since data goes through channel 0
+					i->Send(bindata.data(), bindata.length());
+				}
+			}
+		}
+	}
+}
