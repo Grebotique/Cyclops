@@ -9,7 +9,7 @@
 #include <ArucoPipeline/ObjectIdentity.hpp>
 #include <ArucoPipeline/ObjectTracker.hpp>
 
-class CDFRInternal
+class CDFRInjectedInternal
 {
 public:
 	struct InternalResult
@@ -21,8 +21,8 @@ private:
 	InternalResult Process(CameraImageData InData, CDFRTeam Team);
 
 public:
-	CDFRInternal();
-	~CDFRInternal();
+	CDFRInjectedInternal();
+	~CDFRInjectedInternal();
 
 	std::shared_future<InternalResult> Inject(CameraImageData &InData, CDFRTeam Team);
 };

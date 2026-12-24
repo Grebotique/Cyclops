@@ -1,4 +1,4 @@
-#include "EntryPoints/CDFRInternal.hpp"
+#include "EntryPoints/CDFRInjectedInternal.hpp"
 #include <EntryPoints/CDFRCommon.hpp>
 
 #include <DetectFeatures/ArucoDetect.hpp>
@@ -10,20 +10,20 @@
 
 using namespace std;
 
-CDFRInternal::CDFRInternal()
+CDFRInjectedInternal::CDFRInjectedInternal()
 {
 }
 
-CDFRInternal::~CDFRInternal()
+CDFRInjectedInternal::~CDFRInjectedInternal()
 {
 }
 
-shared_future<CDFRInternal::InternalResult> CDFRInternal::Inject(CameraImageData &InData, CDFRTeam Team)
+shared_future<CDFRInjectedInternal::InternalResult> CDFRInjectedInternal::Inject(CameraImageData &InData, CDFRTeam Team)
 {
-	return std::async(std::launch::async, &CDFRInternal::Process, this, InData, Team);
+	return std::async(std::launch::async, &CDFRInjectedInternal::Process, this, InData, Team);
 }
 
-CDFRInternal::InternalResult CDFRInternal::Process(CameraImageData InData, CDFRTeam Team)
+CDFRInjectedInternal::InternalResult CDFRInjectedInternal::Process(CameraImageData InData, CDFRTeam Team)
 {
 	cout << "Started internal processing thread " << this_thread::get_id() << endl;
 	ObjectTracker tracker;

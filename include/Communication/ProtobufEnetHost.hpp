@@ -9,7 +9,7 @@ private:
 	EnetTransport transport;
 public:
 	class CDFRExternal* ExternalRunner = nullptr;
-	class CDFRInternal* InternalRunner = nullptr;
+	class CDFRInjectedInternal* InternalRunner = nullptr;
 	ProtobufEnetHost(int inPort);
 	~ProtobufEnetHost();
 

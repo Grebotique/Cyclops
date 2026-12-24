@@ -1,6 +1,6 @@
 #include <Communication/ProtobufEnetHost.hpp>
 #include <EntryPoints/CDFRExternal.hpp>
-#include <EntryPoints/CDFRInternal.hpp>
+#include <EntryPoints/CDFRInjectedInternal.hpp>
 #include <opencv2/core/quaternion.hpp>
 #include <Transport/ConnectionToken.hpp>
 #include <gd_ocv.pb.h>
@@ -28,7 +28,7 @@ Vector3D *VectorToEnet(cv::Vec3d pos, google::protobuf::Arena *arena = nullptr)
 Quaternion *RotationToEnet(cv::Matx33d rot, google::protobuf::Arena *arena = nullptr)
 {
 	Quaternion *obj = google::protobuf::Arena::Create<Quaternion>(arena);
-	auto quat = cv::Quatd::createFromRotMat(rot);
+	cv::Quatd quat = cv::Quatd::createFromRotMat(rot);
 	obj->set_x(quat.x);
 	obj->set_y(quat.y);
 	obj->set_z(quat.z);
@@ -73,7 +73,10 @@ void ProtobufEnetHost::ThreadEntryPoint()
 					auto aod = detections->add_detections();
 					aod->set_name(object.name);
 					aod->unsafe_arena_set_allocated_position(AffineToEnet(object.location, &arena));
-					aod->set_metadata(object.metadata);
+					if (object.metadata)
+					{
+						aod->set_metadata(object.metadata.dump());
+					}
 					std::chrono::microseconds age = std::chrono::duration_cast<std::chrono::microseconds>(now - object.LastSeen);
 					aod->set_age_us(age.count());
 				}

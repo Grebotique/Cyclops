@@ -15,7 +15,7 @@ private:
 	std::atomic<int> NumClients = 0;
 public:
 	class CDFRExternal* ExternalRunner = nullptr;
-	class CDFRInternal* InternalRunner = nullptr;
+	class CDFRInjectedInternal* InternalRunner = nullptr;
 	TCPJsonHost(int InPort);
 	~TCPJsonHost();
 

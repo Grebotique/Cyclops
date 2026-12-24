@@ -5,7 +5,7 @@
 #include <Cameras/ImageTypes.hpp>
 #include <EntryPoints/CDFRCommon.hpp>
 #include <EntryPoints/CDFRExternal.hpp>
-#include <EntryPoints/CDFRInternal.hpp>
+#include <EntryPoints/CDFRInjectedInternal.hpp>
 #include <Misc/math3d.hpp>
 #include <Misc/math2d.hpp>
 #include <Misc/GlobalConf.hpp>

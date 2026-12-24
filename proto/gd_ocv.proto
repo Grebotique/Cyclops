@@ -24,10 +24,10 @@ message Vector2D {
 
 //Rotation
 message Quaternion {
-	float X = 1;
-	float Y = 2;
-	float Z = 3;
-	float W = 4;
+	float W = 1;
+	float X = 2;
+	float Y = 3;
+	float Z = 4;
 }
 
 //3D Position + rotation
@@ -44,10 +44,10 @@ message ArucoTag {
 
 
 message ArucoObjectDetection {
-	string name = 1;
-	Transform3D position = 2;
-	uint64 age_us = 3;
-	string metadata = 4;
+	string name = 1; //name of the object
+	Transform3D position = 2; //position in 3D space, Z-up, right hand, meter, origin at center of table or at robot
+	uint64 age_us = 3; //age from the time the frame was taken to the time the packet was sent
+	string metadata = 4; //any other data, in json format
 }
 
 //sent once per frame

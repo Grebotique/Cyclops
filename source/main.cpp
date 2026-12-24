@@ -20,7 +20,7 @@
 #include <Visualisation/BoardGL.hpp>
 #include <Visualisation/ImguiWindow.hpp>
 #include <EntryPoints/CDFRExternal.hpp>
-#include <EntryPoints/CDFRInternal.hpp>
+#include <EntryPoints/CDFRInjectedInternal.hpp>
 #include <EntryPoints/CDFRCommon.hpp>
 #include <EntryPoints/Mapping.hpp>
 
@@ -194,18 +194,18 @@ int main(int argc, char** argv )
 		//AdvertiseMV advertiser;
 		
 		CDFRExternal ExternalCameraHost;
-		CDFRInternal InternalCameraHost;
+		CDFRInjectedInternal InjectedInternalCameraHost;
 
 		#define USE_JSON_HOST 0
 		#if USE_JSON_HOST
 		TCPJsonHost JsonHost(50667);
 		JsonHost.ExternalRunner = &ExternalCameraHost;
-		JsonHost.InternalRunner = &InternalCameraHost;
+		JsonHost.InternalRunner = &InjectedInternalCameraHost;
 		#endif
 
 		ProtobufEnetHost EnetHost(58007);
 		EnetHost.ExternalRunner = &ExternalCameraHost;
-		EnetHost.InternalRunner = &InternalCameraHost;
+		EnetHost.InternalRunner = &InjectedInternalCameraHost;
 
 		while (!ExternalCameraHost.IsKilled() 
 		#if USE_JSON_HOST
