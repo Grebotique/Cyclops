@@ -19,6 +19,7 @@ using namespace std;
 
 aruco2::DetectionParameters Aruco2DetParams;
 const auto dict = aruco::getPredefinedDictionary(aruco::DICT_4X4_100);
+const auto dict2 = aruco2::DICT_4X4_100;
 unique_ptr<aruco::ArucoDetector> GlobalDetector, POIDetector;
 
 void MakeDetectors()
@@ -124,7 +125,7 @@ int DetectArucoSegmented(CameraImageData InData, CameraFeatureData *OutData, con
 			auto &idslocal = ids[poiidx];
 			if (GetCaptureConfig().UseAruco2Detection)
 			{
-				auto markers = cv::aruco2::detectFiducialMarkers(InData.Image(thispoirect), cv::aruco2::DICT_4X4_100);
+				auto markers = cv::aruco2::detectFiducialMarkers(InData.Image(thispoirect), dict2);
 				cornerslocal.resize(markers.size());
 				idslocal.resize(markers.size());
 				for (size_t i = 0; i < markers.size(); i++)
@@ -286,7 +287,7 @@ int DetectAruco(CameraImageData InData, CameraFeatureData *OutData)
 	{
 		if (GetCaptureConfig().UseAruco2Detection)
 		{
-			auto markers = cv::aruco2::detectFiducialMarkers(ResizedFrame, cv::aruco2::DICT_4X4_100);
+			auto markers = cv::aruco2::detectFiducialMarkers(ResizedFrame, dict2);
 			corners.resize(markers.size());
 			IDs.resize(markers.size());
 			for (size_t i = 0; i < markers.size(); i++)

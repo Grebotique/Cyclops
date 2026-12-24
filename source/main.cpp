@@ -203,7 +203,7 @@ int main(int argc, char** argv )
 		JsonHost.InternalRunner = &InjectedInternalCameraHost;
 		#endif
 
-		ProtobufEnetHost EnetHost(58007);
+		ProtobufEnetHost EnetHost(58009);
 		EnetHost.ExternalRunner = &ExternalCameraHost;
 		EnetHost.InternalRunner = &InjectedInternalCameraHost;
 

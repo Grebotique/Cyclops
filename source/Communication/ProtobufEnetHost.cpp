@@ -16,18 +16,18 @@ ProtobufEnetHost::~ProtobufEnetHost()
 	google::protobuf::ShutdownProtobufLibrary();
 }
 
-Vector3D *VectorToEnet(cv::Vec3d pos, google::protobuf::Arena *arena = nullptr)
+NetworkVector3D *VectorToEnet(cv::Vec3d pos, google::protobuf::Arena *arena = nullptr)
 {
-	Vector3D *obj = google::protobuf::Arena::Create<Vector3D>(arena);
+	NetworkVector3D *obj = google::protobuf::Arena::Create<NetworkVector3D>(arena);
 	obj->set_x(pos[0]);
 	obj->set_y(pos[1]);
 	obj->set_z(pos[2]);
 	return obj;
 }
 
-Quaternion *RotationToEnet(cv::Matx33d rot, google::protobuf::Arena *arena = nullptr)
+NetworkQuaternion *RotationToEnet(cv::Matx33d rot, google::protobuf::Arena *arena = nullptr)
 {
-	Quaternion *obj = google::protobuf::Arena::Create<Quaternion>(arena);
+	NetworkQuaternion *obj = google::protobuf::Arena::Create<NetworkQuaternion>(arena);
 	cv::Quatd quat = cv::Quatd::createFromRotMat(rot);
 	obj->set_x(quat.x);
 	obj->set_y(quat.y);
@@ -36,9 +36,9 @@ Quaternion *RotationToEnet(cv::Matx33d rot, google::protobuf::Arena *arena = nul
 	return obj;
 }
 
-Transform3D *AffineToEnet(cv::Affine3d pos, google::protobuf::Arena *arena = nullptr)
+NetworkTransform3D *AffineToEnet(cv::Affine3d pos, google::protobuf::Arena *arena = nullptr)
 {
-	Transform3D *obj = google::protobuf::Arena::Create<Transform3D>(arena);
+	NetworkTransform3D *obj = google::protobuf::Arena::Create<NetworkTransform3D>(arena);
 	auto position = VectorToEnet(pos.translation(), arena);
 	obj->set_allocated_position(position);
 	auto quat = RotationToEnet(pos.rotation(), arena);
